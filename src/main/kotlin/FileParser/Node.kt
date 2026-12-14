@@ -1,4 +1,6 @@
-package com.robert
+package com.robert.FileParser
+
+import kotlin.collections.iterator
 
 public sealed interface Node {
     public data class Leaf(val value: String) : Node {

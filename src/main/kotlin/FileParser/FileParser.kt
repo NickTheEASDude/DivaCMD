@@ -1,4 +1,4 @@
-package com.robert
+package com.robert.FileParser
 
 import java.io.File
 import java.nio.charset.Charset
@@ -18,7 +18,7 @@ class FileParser(val file: File) {
 
     fun parseToMap(): Node.Branch {
         val root = Node.Branch()
-        file.useLines(Charset.forName("UTF_8")) { lines ->
+        file.useLines { lines ->
             lines.forEach{ line ->
                 val parts = line.split("=", limit = 2)
                 if (parts.size != 2)
