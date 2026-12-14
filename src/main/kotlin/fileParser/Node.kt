@@ -1,14 +1,14 @@
-package com.robert.FileParser
+package com.robert.fileParser
 
 import kotlin.collections.iterator
 
-public sealed interface Node {
-    public data class Leaf(val value: String) : Node {
+sealed interface Node {
+    data class Leaf(val value: String) : Node {
         override fun toString(): String {
             return value
         }
     }
-    public data class Branch(val children: MutableMap<String, Node> = mutableMapOf()) : Node {
+    data class Branch(val children: MutableMap<String, Node> = mutableMapOf()) : Node {
         override fun toString(): String = lines("").joinToString("\n")
 
         private fun lines(prefix: String): Sequence<String> = sequence {

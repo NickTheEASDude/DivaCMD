@@ -1,4 +1,4 @@
-package com.robert.FileParser
+package com.robert.fileParser
 
 import java.time.LocalDate
 

@@ -1,7 +1,6 @@
-package com.robert.FileParser
+package com.robert.fileParser
 
 import java.io.File
-import java.nio.charset.Charset
 
 
 class FileParser(val file: File) {
@@ -11,7 +10,7 @@ class FileParser(val file: File) {
             return parser.parseToMap()
         }
 
-        fun parsePath(path: String): Node.Branch = FileParser.parseFile(File(path))
+        fun parsePath(path: String): Node.Branch = parseFile(File(path))
     }
 
     constructor(path: String) : this(File(path))
