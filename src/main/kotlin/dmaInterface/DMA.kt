@@ -2,14 +2,69 @@ package com.robert.dmaInterface
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
+import io.ktor.http.contentLength
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.core.remaining
+import io.ktor.utils.io.exhausted
+import io.ktor.utils.io.readBuffer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.io.asSink
 import kotlinx.serialization.ExperimentalSerializationApi
+import java.io.File
+import kotlin.io.path.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createFile
+import kotlin.io.path.exists
 
 class DMA(val httpClient: HttpClient) {
-    val baseURL = "https://divamodarchive.com/api/v1/ids"
+    val baseURL = "https://divamodarchive.com/api/v1"
 
-    @ExperimentalSerializationApi
-    suspend fun search(query: String): PvSearch {
-        return this.httpClient.get("$baseURL/pvs?query=$query&offset=0&limit=100").body()
+//    @ExperimentalSerializationApi
+//    suspend fun search(query: String): PvSearch =
+//        httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
+
+    suspend fun download(postId: Int, fileName: String) {
+        val dir = Path("src/main/resources/download")
+        dir.createDirectories()
+        val saveSpot = dir.resolve(fileName)
+        // If file is already downloaded, no need to download it again
+        if (saveSpot.exists()) return
+
+        val save = saveSpot.createFile().toFile()
+
+        val file = withContext(Dispatchers.IO) {
+            File.createTempFile("download", "index")
+        }
+
+        val stream = file.outputStream().asSink()
+        val bufferSize: Long = 1024 * 1024
+
+        println("Downloading to ${file.path}")
+
+        httpClient.prepareGet("$baseURL/posts/$postId/download/0") {
+            timeout {
+                requestTimeoutMillis = null
+            }
+        }.execute { httpResponse ->
+            val channel: ByteReadChannel = httpResponse.body()
+            var count = 0L
+            stream.use {
+                while (!channel.exhausted()) {
+                    val chunk = channel.readBuffer(bufferSize)
+                    count += chunk.remaining
+
+                    chunk.transferTo(stream)
+                    println("Received $count bytes from ${httpResponse.contentLength()}")
+                }
+            }
+        }
+
+        file.renameTo(save)
+
+        println("File saved to ${save.path}")
     }
 }

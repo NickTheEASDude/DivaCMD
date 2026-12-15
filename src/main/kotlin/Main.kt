@@ -19,6 +19,6 @@ fun main() = runBlocking {
         }
     }.use { client ->
         val dmaInterface = DMA(client)
-        println(dmaInterface.search("mesmerizer"))
+        dmaInterface.download(161, "UNZIPME_RetroCharts_201.zip")
     }
 }
