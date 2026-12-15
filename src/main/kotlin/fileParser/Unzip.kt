@@ -2,10 +2,18 @@ package com.robert.fileParser
 
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import java.io.File
+import java.nio.file.Path
 import java.util.zip.ZipInputStream
 
+// Extension function that unzips a file based on its ending. If not compatible, just returns the file.
+fun File.unzip(outputDir: File) = when (this.name.split(".").last()) {
+    "zip" -> Unzip.unzip(this, outputDir)
+    "7z" -> Unzip.un7z(this, outputDir)
+    else -> this
+}
+
 object Unzip {
-    fun unzip(archive: File, outputDir: File) {
+    fun unzip(archive: File, outputDir: File): File {
         ZipInputStream(archive.inputStream()).use { zip ->
             outputDir.mkdirs()
             var entry = zip.nextEntry
@@ -32,9 +40,10 @@ object Unzip {
         }
 
         println("Done! Files in ${outputDir.absolutePath}")
+        return outputDir.canonicalFile
     }
 
-    fun un7z(archive: File, outputDir: File) {
+    fun un7z(archive: File, outputDir: File): File {
         SevenZFile.builder().setFile(archive).get().use { zip ->
             outputDir.mkdirs()
             val root = outputDir.canonicalFile
@@ -65,5 +74,6 @@ object Unzip {
             }
         }
         println("Done! Files in ${outputDir.absolutePath}")
+        return outputDir.canonicalFile
     }
 }

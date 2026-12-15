@@ -2,6 +2,7 @@ package com.robert
 
 import com.robert.dmaInterface.DMA
 import com.robert.fileParser.Unzip
+import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -12,7 +13,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 @ExperimentalSerializationApi
-fun main() = runBlocking {
+fun main(): Unit = runBlocking {
     HttpClient(CIO) {
         install(ContentNegotiation) {
             json(Json {
@@ -23,8 +24,7 @@ fun main() = runBlocking {
         val dmaInterface = DMA(client)
         dmaInterface.download(200, "mm_restorecutsongs_v245.7z")
         val downloadDir = File("src/main/resources/download")
-        Unzip.un7z(
-            downloadDir.resolve("mm_restorecutsongs_v245.7z"),
+        downloadDir.resolve("mm_restorecutsongs_v245.7z").unzip(
             downloadDir.resolve("mm_restorecutsongs_v245")
         )
     }
