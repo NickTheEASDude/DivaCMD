@@ -1,34 +1,46 @@
-package com.robert.DMAInterface
+package com.robert.dmaInterface
 
-import kotlinx.serialization.Contextual
-import java.time.OffsetDateTime
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
+@ExperimentalSerializationApi
 data class PvSearch (
     val pvs: List<Pv>,
-    val ncSongs: Map<Int, NcSong>,
+    @JsonNames("nc_songs") val ncSongs: Map<Int, NcSong>,
     val posts: Map<Int, Post>
 )
 
 @Serializable
+@ExperimentalSerializationApi
 data class Pv (
     val uid: String,
     val post: Int?,
     val id: Int,
     val name: String,
+    @JsonNames("name_en")
     val nameEn: String,
-    val songInfo: SongInfo?
+    @JsonNames("song_info")
+    val songInfo: SongInfo?,
+    @JsonNames("song_info_en")
+    val songInfoEn: SongInfo?,
+    val levels: List<Level?>
 )
 
 @Serializable
+@ExperimentalSerializationApi
 data class SongInfo (
     val music: String?,
     val illustrator: String?,
     val lyrics: String?,
     val arranger: String?,
+    @JsonNames("pv_editor")
     val pvEditor: String?,
+    @JsonNames("guitar_player")
     val guitarPlayer: String?,
+    val manipulator: String?,
+    @JsonNames("ex_info")
     val exInfo: List<ExInfo>?
 )
 
@@ -39,9 +51,11 @@ data class ExInfo (
 )
 
 @Serializable
+@ExperimentalSerializationApi
 data class NcSong (
     val ui: String,
     val post: Int,
+    @JsonNames("pv_id")
     val pvId: Int,
     val difficulties: List<MeilisearchNcDifficulty>
 )
@@ -108,26 +122,33 @@ enum class Level {
 }
 
 @Serializable
+@ExperimentalSerializationApi
 data class Post (
     val id: Int,
     val name: String,
     val text: String,
     val images: List<String>,
     val files: List<String>,
-    @Contextual
-    val time: OffsetDateTime,
+    val time: String?,
+    @JsonNames("post_type")
     val postType: PostType,
+    @JsonNames("download_count")
     val downloadCount: Int,
+    @JsonNames("like_count")
     val likeCount: Int,
     val authors: List<User>,
     val dependencies: List<Post>?,
+    @JsonNames("dependency_descriptions")
     val dependencyDescriptions: Map<Int, String>?,
     // I don't think I have to model Comments since it's "ignored" from the schema
+    @JsonNames("file_names")
     val fileNames: List<String>,
-    val fileSizes: List<Int>,
+    @JsonNames("file_sizes")
+    val fileSizes: List<Long>,
     // Since we're literally getting this from the API, there's no reason this should ever be true
     val private: Boolean,
     val explicit: Boolean,
+    @JsonNames("explicit_reason")
     val explicitReason: String?
 )
 
@@ -142,9 +163,11 @@ enum class PostType {
 }
 
 @Serializable
+@ExperimentalSerializationApi
 data class User (
-    val id: Int,
+    val id: Long,
     val name: String,
     val avatar: String,
+    @JsonNames("display_name")
     val displayName: String
 )

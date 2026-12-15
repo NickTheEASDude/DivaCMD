@@ -1,13 +1,15 @@
 package com.robert
 
-import com.robert.DMAInterface.DMA
+import com.robert.dmaInterface.DMA
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
+@ExperimentalSerializationApi
 fun main() = runBlocking {
     HttpClient(CIO) {
         install(ContentNegotiation) {
@@ -20,8 +22,3 @@ fun main() = runBlocking {
         println(dmaInterface.search("mesmerizer"))
     }
 }
-
-//fun main() {
-//    val parsed = FileParser.parsePath("src/main/resources/mod_pv_db.txt")
-//    println(parsed)
-//}
