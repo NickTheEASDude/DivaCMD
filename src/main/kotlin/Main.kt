@@ -21,11 +21,11 @@ fun main() = runBlocking {
         }
     }.use { client ->
         val dmaInterface = DMA(client)
-        dmaInterface.download(161, "UNZIPME_RetroCharts_201.zip")
+        dmaInterface.download(200, "mm_restorecutsongs_v245.7z")
         val downloadDir = File("src/main/resources/download")
-        Unzip.unzip(
-            downloadDir.resolve("UNZIPME_RetroCharts_201.zip"),
-            downloadDir.resolve("RetroCharts_201")
+        Unzip.un7z(
+            downloadDir.resolve("mm_restorecutsongs_v245.7z"),
+            downloadDir.resolve("mm_restorecutsongs_v245")
         )
     }
 }
