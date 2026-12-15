@@ -2,7 +2,6 @@ package com.robert.fileParser
 
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import java.io.File
-import java.nio.file.Path
 import java.util.zip.ZipInputStream
 
 // Extension function that unzips a file based on its ending. If not compatible, just returns the file.
