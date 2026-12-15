@@ -15,6 +15,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.asSink
 import kotlinx.serialization.ExperimentalSerializationApi
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
@@ -23,16 +25,19 @@ import kotlin.io.path.exists
 class DMA(val httpClient: HttpClient) {
     val baseURL = "https://divamodarchive.com/api/v1"
 
-//    @ExperimentalSerializationApi
-//    suspend fun search(query: String): PvSearch =
-//        httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
+    @ExperimentalSerializationApi
+    suspend fun search(query: String): PvSearch =
+        httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
 
     suspend fun download(postId: Int, fileName: String) {
         val dir = Path("src/main/resources/download")
         dir.createDirectories()
         val saveSpot = dir.resolve(fileName)
         // If file is already downloaded, no need to download it again
-        if (saveSpot.exists()) return
+        if (saveSpot.exists()) {
+            println("File $fileName already exists! Skipping download")
+            return
+        }
 
         val save = saveSpot.createFile().toFile()
 
@@ -63,7 +68,9 @@ class DMA(val httpClient: HttpClient) {
             }
         }
 
-        file.renameTo(save)
+        withContext(Dispatchers.IO) {
+            Files.move(file.toPath(), saveSpot, StandardCopyOption.REPLACE_EXISTING)
+        }
 
         println("File saved to ${save.path}")
     }
