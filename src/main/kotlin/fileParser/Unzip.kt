@@ -4,14 +4,15 @@ import java.io.File
 import java.util.zip.ZipInputStream
 
 object Unzip {
-    fun unzip(zipFile: File, outputDir: File) {
-        ZipInputStream(zipFile.inputStream()).use { zip ->
+    fun unzip(archive: File, outputDir: File) {
+        ZipInputStream(archive.inputStream()).use { zip ->
             var entry = zip.nextEntry
+            val root = outputDir.canonicalFile
 
             while (entry != null) {
-                val outFile = File(outputDir, entry.name).canonicalFile
+                val outFile = File(root, entry.name).canonicalFile
 
-                if (!outFile.toPath().startsWith(outputDir.toPath())) {
+                if (!outFile.toPath().startsWith(root.toPath())) {
                     throw SecurityException("Blocked unsafe zip entry: ${entry.name}")
                 }
 
