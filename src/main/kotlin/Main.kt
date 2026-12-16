@@ -1,6 +1,7 @@
 package com.robert
 
 import com.robert.dmaInterface.DMA
+import com.robert.dmlInterface.DML
 import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -26,8 +27,9 @@ fun main(): Unit = runBlocking {
         dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
 
         val downloadDir = File("src/main/resources/download")
-        downloadDir.resolve("mm_restorecutsongs_v245.7z").unzip(
-            downloadDir.resolve("mm_restorecutsongs_v245")
-        )
+        val modFile = downloadDir.resolve("mm_restorecutsongs_v245.7z")
+            .unzip(downloadDir.resolve("mm_restorecutsongs_v245"))
+
+        dmlInterface.installMod(modFile)
     }
 }
