@@ -21,7 +21,10 @@ fun main(): Unit = runBlocking {
         }
     }.use { client ->
         val dmaInterface = DMA(client)
-        dmaInterface.download(200, "mm_restorecutsongs_v245.7z")
+        val dmlInterface = DML()
+
+        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
+
         val downloadDir = File("src/main/resources/download")
         downloadDir.resolve("mm_restorecutsongs_v245.7z").unzip(
             downloadDir.resolve("mm_restorecutsongs_v245")

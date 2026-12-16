@@ -29,7 +29,7 @@ class DMA(val httpClient: HttpClient) {
     suspend fun search(query: String): PvSearch =
         httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
 
-    suspend fun download(postId: Int, fileName: String) {
+    suspend fun download(postId: Int, fileName: String, fileNum: Int) {
         val dir = Path("src/main/resources/download")
         dir.createDirectories()
         val saveSpot = dir.resolve(fileName)
@@ -50,7 +50,7 @@ class DMA(val httpClient: HttpClient) {
 
         println("Downloading to ${file.path}")
 
-        httpClient.prepareGet("$baseURL/posts/$postId/download/0") {
+        httpClient.prepareGet("$baseURL/posts/$postId/download/$fileNum") {
             timeout {
                 requestTimeoutMillis = null
             }
