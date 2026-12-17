@@ -7,7 +7,6 @@ import com.robert.fileParser.Node
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.FileAlreadyExistsException
-import java.util.Stack
 import kotlinx.serialization.decodeFromString
 
 class DML(
@@ -24,7 +23,7 @@ class DML(
         try {
             Files.move(newFile.toPath(), gameDir.toPath().resolve(newFile.name))
         }
-        catch (e: FileAlreadyExistsException) {
+        catch (_: FileAlreadyExistsException) {
             println("File already in install directory! Skipping")
         }
 
@@ -56,8 +55,9 @@ class DML(
                 // If it doesn't start with pv, it isn't a song, so skip it
                 if (!key.startsWith("pv")) continue
 
-                val songName = ((node as Node.Branch).children["song_name"] as Node.Leaf).value
-                val songNameEn = ((node as Node.Branch).children["song_name_en"] as Node.Leaf).value
+                node as Node.Branch
+                val songName = (node.children["song_name"] as Node.Leaf).value
+                val songNameEn = (node.children["song_name_en"] as Node.Leaf).value
 
                 songs.add(SongInfoDisp(
                     key.split("_").last().toLong(),
