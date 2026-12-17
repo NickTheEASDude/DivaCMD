@@ -1,5 +1,7 @@
 package com.robert
 
+import com.akuleshov7.ktoml.Toml
+import com.akuleshov7.ktoml.TomlInputConfig
 import com.robert.dmaInterface.DMA
 import com.robert.dmlInterface.DML
 import com.robert.fileParser.unzip
@@ -21,15 +23,20 @@ fun main(): Unit = runBlocking {
             })
         }
     }.use { client ->
+        val toml = Toml(
+            inputConfig = TomlInputConfig(ignoreUnknownNames = true)
+        )
         val dmaInterface = DMA(client)
-        val dmlInterface = DML()
+        val dmlInterface = DML(toml)
 
-        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
-
-        val downloadDir = File("src/main/resources/download")
-        val modFile = downloadDir.resolve("mm_restorecutsongs_v245.7z")
-            .unzip(downloadDir.resolve("mm_restorecutsongs_v245"))
-
-        dmlInterface.installMod(modFile)
+//        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
+//
+//        val downloadDir = File("src/main/resources/download")
+//        val modFile = downloadDir.resolve("mm_restorecutsongs_v245.7z")
+//            .unzip(downloadDir.resolve("mm_restorecutsongs_v245"))
+//
+//        dmlInterface.installMod(modFile)
+        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id })
+            println(line)
     }
 }

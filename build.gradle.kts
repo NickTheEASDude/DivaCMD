@@ -26,6 +26,7 @@ dependencies {
             because("CVE-2026-119078; commons-compress 1.28.0 pulls in 1.19.0")
         }
     }
+    implementation("com.akuleshov7:ktoml-core:0.7.1")
 }
 
 kotlin {
