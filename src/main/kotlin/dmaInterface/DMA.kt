@@ -1,5 +1,6 @@
 package com.robert.dmaInterface
 
+import com.robert.ProjectPaths
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -16,13 +17,17 @@ import kotlinx.io.asSink
 import kotlinx.serialization.ExperimentalSerializationApi
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.exists
 
-class DMA(val httpClient: HttpClient) {
+class DMA(
+    val httpClient: HttpClient,
+    val downloadDir: Path = ProjectPaths.downloads
+) {
     val baseURL = "https://divamodarchive.com/api/v1"
 
     @ExperimentalSerializationApi
@@ -30,9 +35,7 @@ class DMA(val httpClient: HttpClient) {
         httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
 
     suspend fun download(postId: Int, fileName: String, fileNum: Int) {
-        val dir = Path("src/main/resources/download")
-        dir.createDirectories()
-        val saveSpot = dir.resolve(fileName)
+        val saveSpot = downloadDir.resolve(fileName)
         // If file is already downloaded, no need to download it again
         if (saveSpot.exists()) {
             println("File $fileName already exists! Skipping download")
@@ -42,7 +45,8 @@ class DMA(val httpClient: HttpClient) {
         val save = saveSpot.createFile().toFile()
 
         val file = withContext(Dispatchers.IO) {
-            File.createTempFile("download", "index")
+            downloadDir.createDirectories()
+            Files.createTempFile(downloadDir, fileName, "part").toFile()
         }
 
         val stream = file.outputStream().asSink()
