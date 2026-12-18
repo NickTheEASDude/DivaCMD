@@ -17,14 +17,16 @@ class DML(
 
     val modDir: File = gameDir.resolve("mods")
 
-    fun installMod(file: File) {
+    fun installMod(file: File): File {
         var newFile = file
         if (file.listFiles()?.size == 1)
             newFile = file.listFiles()?.get(0) ?: file
+
+        val newPath: File = gameDir.resolve(newFile.name)
+
         try {
-            Files.move(newFile.toPath(), gameDir.toPath().resolve(newFile.name))
-        }
-        catch (_: FileAlreadyExistsException) {
+            Files.move(newFile.toPath(), newPath.toPath())
+        } catch (_: FileAlreadyExistsException) {
             println("File already in install directory! Skipping")
         }
 
@@ -32,6 +34,7 @@ class DML(
         if (file.exists()) {
             file.deleteRecursively()
         }
+        return newPath
     }
 
     fun getAllInstalledSongs(): List<SongInfoDisp> {
@@ -60,13 +63,15 @@ class DML(
                 val songName = (node.children["song_name"] as Node.Leaf).value
                 val songNameEn = (node.children["song_name_en"] as Node.Leaf).value
 
-                songs.add(SongInfoDisp(
-                    key.removePrefix("pv_"),
-                    songName,
-                    songNameEn,
-                    modConfig.enabled,
-                    currentFolder.name
-                ))
+                songs.add(
+                    SongInfoDisp(
+                        key.removePrefix("pv_"),
+                        songName,
+                        songNameEn,
+                        modConfig.enabled,
+                        currentFolder.name
+                    )
+                )
             }
         }
         return songs
@@ -104,7 +109,7 @@ class DML(
     }
 }
 
-data class SongInfoDisp (
+data class SongInfoDisp(
     val id: String,
     val songName: String,
     val songNameEn: String,
