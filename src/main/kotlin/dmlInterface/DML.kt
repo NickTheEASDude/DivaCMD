@@ -8,6 +8,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.FileAlreadyExistsException
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 class DML(
     val tomlReader: Toml,
@@ -69,6 +70,37 @@ class DML(
             }
         }
         return songs
+    }
+
+    fun getSongFiles(songId: Long, modFolder: File): List<File> {
+        val configToml = modFolder.resolve("config.toml")
+        require(configToml.exists())
+
+        val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
+        require(modConfig.include.size == 1 && modConfig.include[0] == ".")
+
+        val romFolder = modFolder.resolve("rom")
+        require(romFolder.exists())
+
+        val modPvDb = romFolder.resolve("mod_pv_db.txt")
+        require(modPvDb.exists())
+
+        val parsedDb = FileParser.parseFile(modPvDb)
+        val songPrefix = "pv_$songId"
+        require(parsedDb.children.containsKey(songPrefix))
+
+        val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesSong.json")?.readText()
+            ?: error("2dRequiredFilesMod.json not found on classpath"))
+            .replace("%pvId", songId.toString())
+
+        val paths = Json.parseToJsonElement(text)
+            .toPaths(
+                if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
+                else modFolder.canonicalFile
+            )
+            .filter { it.exists() }
+
+        return paths
     }
 }
 

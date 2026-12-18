@@ -1,0 +1,22 @@
+{
+  "rom": {
+    "2d": [
+      "spr_sel_pv%pvId.farc"
+    ],
+    "movie": [
+      "pv_%pvId.usm"
+    ],
+    "script": [
+      "pv_%pvId_extreme.dsc",
+      "pv_%pvId_extreme_1.dsc",
+      "pv_%pvId_hard.dsc",
+      "pv_%pvId_normal.dsc",
+      "pv_%pvId_easy.dsc"
+    ],
+    "sound": {
+      "song": [
+        "pv_%pvId.ogg"
+      ]
+    }
+  }
+}

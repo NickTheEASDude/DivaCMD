@@ -1,0 +1,15 @@
+{
+  ".": [
+    "config.toml"
+  ],
+  "rom": {
+    ".": [
+      "mod_pv_db.txt"
+    ],
+    "2d": [
+      "mod_spr_db.bin",
+      "spr_sel_pvtmb_%modName.farc",
+      "spr_sel_pvtmb.farc"
+    ]
+  }
+}
