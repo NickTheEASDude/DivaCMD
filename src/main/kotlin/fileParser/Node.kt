@@ -1,6 +1,5 @@
 package com.robert.fileParser
 
-import java.io.File
 import kotlin.collections.iterator
 
 sealed interface Node {
