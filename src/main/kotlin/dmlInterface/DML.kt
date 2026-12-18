@@ -137,6 +137,13 @@ class DML(
                 }
             }
             .filter { it.exists() }
+            .toMutableList()
+
+        // Some mods include additional dlls / other stuff in the root and rom files,
+        // so we should make sure to include that as well
+
+        paths.addAll(folder.listFiles()?.filter { !it.isDirectory } ?: listOf())
+        paths.addAll(folder.resolve("rom").listFiles()?.filter { !it.isDirectory } ?: listOf())
 
         return paths
     }
