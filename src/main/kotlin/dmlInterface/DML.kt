@@ -77,10 +77,11 @@ class DML(
         return songs
     }
 
-    fun getSongFiles(songId: String, modFolder: File): List<File> {
-        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
-        else modFolder.canonicalFile
-
+    /*
+    I'm only gonna call this in the final install song method to use less disc operations,
+    so know that before you use the other methods.
+    */
+    fun ensurePaths(songId: String, folder: File) {
         val configToml = folder.resolve("config.toml")
         require(configToml.exists())
 
@@ -96,6 +97,11 @@ class DML(
         val parsedDb = FileParser.parseFile(modPvDb)
         val songPrefix = "pv_$songId"
         require(parsedDb.children.containsKey(songPrefix))
+    }
+
+    fun getSongFiles(songId: String, modFolder: File): List<File> {
+        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
+        else modFolder.canonicalFile
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesSong.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
