@@ -40,8 +40,10 @@ fun main(): Unit = runBlocking {
 //        for (file in dmlInterface.getSongFiles("875", File("lavverso Song Pack")))
 //            println(file)
 
-        for (file in dmlInterface.getModFiles(File("lavverso Song Pack")))
-            println(file)
+//        for (file in dmlInterface.getModFiles(File("lavverso Song Pack")))
+//            println(file)
+
+        println(dmlInterface.trimPvDb("875",File("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus\\mods\\lavverso Song Pack\\rom\\mod_pv_db.txt")))
 
 //        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id.toIntOrNull() ?: Int.MAX_VALUE })
 //            println(line)
