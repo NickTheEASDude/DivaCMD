@@ -5,6 +5,7 @@ import com.akuleshov7.ktoml.TomlInputConfig
 import com.robert.dmaInterface.DMA
 import com.robert.dmlInterface.DML
 import com.robert.fileParser.FileParser
+import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -29,13 +30,12 @@ fun main(): Unit = runBlocking {
         val dmaInterface = DMA(client)
         val dmlInterface = DML(toml)
 
-//        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
-//
-//        val downloadDir = File("src/main/resources/download")
-//        val modFile = downloadDir.resolve("mm_restorecutsongs_v245.7z")
-//            .unzip(downloadDir.resolve("mm_restorecutsongs_v245"))
-//
-//        dmlInterface.installMod(modFile)
+        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
+
+        val modFile = ProjectPaths.downloads.resolve("mm_restorecutsongs_v245.7z").toFile()
+            .unzip(ProjectPaths.downloads.resolve("mm_restorecutsongs_v245").toFile())
+
+        dmlInterface.installMod(modFile)
 
 //        for (file in dmlInterface.getSongFiles("875", File("lavverso Song Pack")))
 //            println(file)
@@ -43,8 +43,8 @@ fun main(): Unit = runBlocking {
 //        for (file in dmlInterface.getModFiles(File("lavverso Song Pack")))
 //            println(file)
 
-        println(FileParser.parseFile(File("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus\\mods\\lavverso Song Pack\\rom\\mod_pv_db.txt"))
-            .trim(listOf("875", "876", "887")))
+//        println(FileParser.parseFile(File("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus\\mods\\lavverso Song Pack\\rom\\mod_pv_db.txt"))
+//            .trim(listOf("875", "876", "887")))
 
 //        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id.toIntOrNull() ?: Int.MAX_VALUE })
 //            println(line)

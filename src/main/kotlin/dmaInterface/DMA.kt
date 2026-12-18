@@ -33,6 +33,7 @@ class DMA(
         httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
 
     suspend fun download(postId: Int, fileName: String, fileNum: Int) {
+        downloadDir.createDirectories()
         val saveSpot = downloadDir.resolve(fileName)
         // If file is already downloaded, no need to download it again
         if (saveSpot.exists()) {
@@ -43,7 +44,6 @@ class DMA(
         val save = saveSpot.createFile().toFile()
 
         val file = withContext(Dispatchers.IO) {
-            downloadDir.createDirectories()
             Files.createTempFile(downloadDir, fileName, "part").toFile()
         }
 
