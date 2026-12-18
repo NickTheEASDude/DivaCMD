@@ -34,7 +34,7 @@ sealed interface Node {
         fun trim(songId: String) =
             Branch(mutableMapOf("pv_$songId" to children["pv_$songId"] as Branch))
 
-        fun trim(songIds: List<String>, pvDb: File): Branch {
+        fun trim(songIds: List<String>): Branch {
             val root = Branch()
             root.children.putAll(
                 songIds.map { "pv_$it" to trim(it) }
