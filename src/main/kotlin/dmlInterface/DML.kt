@@ -73,13 +73,16 @@ class DML(
     }
 
     fun getSongFiles(songId: String, modFolder: File): List<File> {
-        val configToml = modFolder.resolve("config.toml")
+        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
+        else modFolder.canonicalFile
+
+        val configToml = folder.resolve("config.toml")
         require(configToml.exists())
 
         val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
         require(modConfig.include.size == 1 && modConfig.include[0] == ".")
 
-        val romFolder = modFolder.resolve("rom")
+        val romFolder = folder.resolve("rom")
         require(romFolder.exists())
 
         val modPvDb = romFolder.resolve("mod_pv_db.txt")
@@ -94,10 +97,7 @@ class DML(
             .replace("%pvId", songId)
 
         val paths = Json.parseToJsonElement(text)
-            .toPaths(
-                if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
-                else modFolder.canonicalFile
-            )
+            .toPaths(folder)
             .filter { it.exists() }
 
         return paths
