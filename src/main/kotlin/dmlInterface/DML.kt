@@ -113,6 +113,33 @@ class DML(
 
         return paths
     }
+
+    fun getModFiles(modFolder: File): List<File> {
+        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
+        else modFolder.canonicalFile
+
+        val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesMod.json")?.readText()
+            ?: error("2dRequiredFilesMod.json not found on classpath"))
+
+        val paths = Json.parseToJsonElement(text)
+            .toPaths(folder)
+            // If file contains a star, search in the parent directory for a file that matches before and after the
+            // star. If it can't find it, returns the star file instead
+            .map { starFile ->
+                if (starFile.name.contains("*")) {
+                    starFile.parentFile.listFiles()?.firstOrNull { file ->
+                        file.name.startsWith(starFile.name.split("*").first())
+                                && file.name.endsWith(starFile.name.split("*").last())
+                    } ?: starFile
+                }
+                else {
+                    starFile
+                }
+            }
+            .filter { it.exists() }
+
+        return paths
+    }
 }
 
 data class SongInfoDisp(
