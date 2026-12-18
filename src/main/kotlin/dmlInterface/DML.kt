@@ -146,23 +146,6 @@ class DML(
 
         return paths
     }
-
-    fun trimPvDb(songId: String, pvDb: Node.Branch) =
-        Node.Branch(mutableMapOf("pv_$songId" to pvDb.children["pv_$songId"] as Node.Branch))
-
-    fun trimPvDb(songId: String, pvDb: File): Node.Branch {
-        val parsedDb = FileParser.parseFile(pvDb)
-        return trimPvDb(songId, parsedDb)
-    }
-
-    fun trimPvDb(songIds: List<String>, pvDb: File): Node.Branch {
-        val parsedDb = FileParser.parseFile(pvDb)
-        val root = Node.Branch()
-        root.children.putAll(
-            songIds.map { "pv_$it" to trimPvDb(it, parsedDb) }
-        )
-        return root
-    }
 }
 
 data class SongInfoDisp(

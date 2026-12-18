@@ -1,5 +1,6 @@
 package com.robert.fileParser
 
+import java.io.File
 import kotlin.collections.iterator
 
 sealed interface Node {
@@ -20,14 +21,25 @@ sealed interface Node {
                 }
             }
         }
-    }
-}
 
-fun Node.Branch.put(path: List<String>, value: String) {
-    var current = this
-    for (key in path.dropLast(1)) {
-        current = current.children.getOrPut(key) { Node.Branch() } as? Node.Branch ?:
-        error("($key) already holds a value!")
+        fun put(path: List<String>, value: String) {
+            var current = this
+            for (key in path.dropLast(1)) {
+                current = current.children.getOrPut(key) { Branch() } as? Branch ?:
+                        error("($key) already holds a value!")
+            }
+            current.children[path.last()] = Leaf(value)
+        }
+
+        fun trim(songId: String) =
+            Branch(mutableMapOf("pv_$songId" to children["pv_$songId"] as Branch))
+
+        fun trim(songIds: List<String>, pvDb: File): Branch {
+            val root = Branch()
+            root.children.putAll(
+                songIds.map { "pv_$it" to trim(it) }
+            )
+            return root
+        }
     }
-    current.children[path.last()] = Node.Leaf(value)
 }
