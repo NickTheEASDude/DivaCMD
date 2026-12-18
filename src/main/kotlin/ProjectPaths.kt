@@ -12,4 +12,6 @@ object ProjectPaths {
     }
 
     val downloads: Path = home.resolve("downloads")
+
+    val staging: Path = home.resolve("staging")
 }
