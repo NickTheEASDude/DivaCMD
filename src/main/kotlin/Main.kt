@@ -36,7 +36,7 @@ fun main(): Unit = runBlocking {
 //            .unzip(downloadDir.resolve("mm_restorecutsongs_v245"))
 //
 //        dmlInterface.installMod(modFile)
-        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id })
+        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id.toIntOrNull() ?: Int.MAX_VALUE })
             println(line)
     }
 }

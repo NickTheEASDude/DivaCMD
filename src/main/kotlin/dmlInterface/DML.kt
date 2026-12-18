@@ -61,7 +61,7 @@ class DML(
                 val songNameEn = (node.children["song_name_en"] as Node.Leaf).value
 
                 songs.add(SongInfoDisp(
-                    key.split("_").last().toLong(),
+                    key.removePrefix("pv_"),
                     songName,
                     songNameEn,
                     modConfig.enabled,
@@ -72,7 +72,7 @@ class DML(
         return songs
     }
 
-    fun getSongFiles(songId: Long, modFolder: File): List<File> {
+    fun getSongFiles(songId: String, modFolder: File): List<File> {
         val configToml = modFolder.resolve("config.toml")
         require(configToml.exists())
 
@@ -91,7 +91,7 @@ class DML(
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesSong.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
-            .replace("%pvId", songId.toString())
+            .replace("%pvId", songId)
 
         val paths = Json.parseToJsonElement(text)
             .toPaths(
@@ -105,7 +105,7 @@ class DML(
 }
 
 data class SongInfoDisp (
-    val id: Long,
+    val id: String,
     val songName: String,
     val songNameEn: String,
     val enabled: Boolean,
