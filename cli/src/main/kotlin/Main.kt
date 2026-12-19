@@ -28,7 +28,7 @@ fun main(): Unit = runBlocking {
             inputConfig = TomlInputConfig(ignoreUnknownNames = true)
         )
         val dmaInterface = DMA(client, ProjectPaths.downloads)
-        val dmlInterface = DML(toml)
+        val dmlInterface = DML(toml, ProjectPaths.modDir)
 
         dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
 

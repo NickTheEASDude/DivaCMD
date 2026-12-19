@@ -18,4 +18,8 @@ object ProjectPaths {
     val downloads: Path = home.resolve("downloads")
 
     val staging: Path = home.resolve("staging")
+
+    val gameDir : Path = Path.of("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus")
+
+    val modDir: Path = gameDir.resolve("mods")
 }

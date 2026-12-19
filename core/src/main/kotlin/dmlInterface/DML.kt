@@ -9,20 +9,18 @@ import java.nio.file.Files
 import java.nio.file.FileAlreadyExistsException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import java.nio.file.Path
 
 class DML(
     val tomlReader: Toml,
-    val gameDir: File = File("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus"),
+    val modDir: Path,
 ) {
-
-    val modDir: File = gameDir.resolve("mods")
-
     fun installMod(file: File): File {
         var newFile = file
         if (file.listFiles()?.size == 1)
             newFile = file.listFiles()?.get(0) ?: file
 
-        val newPath: File = gameDir.resolve(newFile.name)
+        val newPath: File = modDir.resolve(newFile.name).toFile()
 
         try {
             Files.move(newFile.toPath(), newPath.toPath())
@@ -39,7 +37,7 @@ class DML(
 
     fun getAllInstalledSongs(): List<SongInfoDisp> {
         val songs = mutableListOf<SongInfoDisp>()
-        val modFolders = requireNotNull(modDir.listFiles())
+        val modFolders = requireNotNull(modDir.toFile().listFiles())
 
         for (currentFolder in modFolders) {
             val configToml = currentFolder.resolve("config.toml")
@@ -100,8 +98,8 @@ class DML(
     }
 
     fun getSongFiles(songId: String, modFolder: File): List<File> {
-        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
-        else modFolder.canonicalFile
+        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder.toPath())
+        else modFolder.canonicalFile.toPath()
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesSong.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
@@ -115,8 +113,8 @@ class DML(
     }
 
     fun getModFiles(modFolder: File): List<File> {
-        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder)
-        else modFolder.canonicalFile
+        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder.toPath())
+        else modFolder.canonicalFile.toPath()
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesMod.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
@@ -141,8 +139,8 @@ class DML(
         // Some mods include additional dlls / other stuff in the root and rom files,
         // so we should make sure to include that as well
 
-        paths.addAll(folder.listFiles()?.filter { !it.isDirectory } ?: listOf())
-        paths.addAll(folder.resolve("rom").listFiles()?.filter { !it.isDirectory } ?: listOf())
+        paths.addAll(folder.toFile().listFiles()?.filter { !it.isDirectory } ?: listOf())
+        paths.addAll(folder.resolve("rom").toFile().listFiles()?.filter { !it.isDirectory } ?: listOf())
 
         return paths
     }
