@@ -31,13 +31,15 @@ class DMA(
     suspend fun search(query: String): PvSearch =
         httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
 
-    suspend fun download(postId: Int, fileName: String, fileNum: Int) {
+    // If you're wondering where these default values came from, I ripped them straight from the website lmao
+
+    suspend fun download(postId: String, fileName: String, fileNum: Int = 0): Path {
         downloadDir.createDirectories()
         val saveSpot = downloadDir.resolve(fileName)
         // If file is already downloaded, no need to download it again
         if (saveSpot.exists()) {
             println("File $fileName already exists! Skipping download")
-            return
+            return saveSpot
         }
 
         val save = saveSpot.createFile().toFile()
@@ -74,5 +76,6 @@ class DMA(
         }
 
         println("File saved to ${save.path}")
+        return save.toPath()
     }
 }

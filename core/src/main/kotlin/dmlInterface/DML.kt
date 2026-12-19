@@ -10,29 +10,32 @@ import java.nio.file.FileAlreadyExistsException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.nio.file.Path
+import kotlin.io.path.absolute
+import kotlin.io.path.exists
+import kotlin.io.path.name
 
 class DML(
     val tomlReader: Toml,
     val modDir: Path,
 ) {
-    fun installMod(file: File): File {
-        var newFile = file
-        if (file.listFiles()?.size == 1)
-            newFile = file.listFiles()?.get(0) ?: file
+    fun installMod(modPath: Path): Path {
+        var fromPath = modPath
+        if (modPath.toFile().listFiles()?.size == 1)
+            fromPath = modPath.toFile().listFiles()?.get(0)?.toPath() ?: modPath
 
-        val newPath: File = modDir.resolve(newFile.name).toFile()
+        val toPath: Path = modDir.resolve(fromPath.name)
 
         try {
-            Files.move(newFile.toPath(), newPath.toPath())
+            Files.move(fromPath, toPath)
         } catch (_: FileAlreadyExistsException) {
             println("File already in install directory! Skipping")
         }
 
         // If original folder did not get deleted (one of its subfolders was moved) delete the original
-        if (file.exists()) {
-            file.deleteRecursively()
+        if (modPath.exists()) {
+            modPath.toFile().deleteRecursively()
         }
-        return newPath
+        return toPath
     }
 
     fun getAllInstalledSongs(): List<SongInfoDisp> {
@@ -79,8 +82,8 @@ class DML(
     I'm only gonna call this in the final install song method to use less disc operations,
     so know that before you use the other methods.
     */
-    fun ensurePaths(songId: String, folder: File) {
-        val configToml = folder.resolve("config.toml")
+    fun ensurePaths(songId: String, folder: Path) {
+        val configToml = folder.resolve("config.toml").toFile()
         require(configToml.exists())
 
         val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
@@ -89,7 +92,7 @@ class DML(
         val romFolder = folder.resolve("rom")
         require(romFolder.exists())
 
-        val modPvDb = romFolder.resolve("mod_pv_db.txt")
+        val modPvDb = romFolder.resolve("mod_pv_db.txt").toFile()
         require(modPvDb.exists())
 
         val parsedDb = FileParser.parseFile(modPvDb)
@@ -97,9 +100,9 @@ class DML(
         require(parsedDb.children.containsKey(songPrefix))
     }
 
-    fun getSongFiles(songId: String, modFolder: File): List<File> {
-        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder.toPath())
-        else modFolder.canonicalFile.toPath()
+    fun getSongFiles(songId: String, modFolder: Path): List<File> {
+        val folder = if (modFolder.parent != modDir) modDir.resolve(modFolder)
+        else modFolder.absolute()
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesSong.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
@@ -112,9 +115,9 @@ class DML(
         return paths
     }
 
-    fun getModFiles(modFolder: File): List<File> {
-        val folder = if (modFolder.parentFile != modDir) modDir.resolve(modFolder.toPath())
-        else modFolder.canonicalFile.toPath()
+    fun getModFiles(modFolder: Path): List<File> {
+        val folder = if (modFolder.parent != modDir) modDir.resolve(modFolder)
+        else modFolder.absolute()
 
         val text = (object {}.javaClass.getResource("/requiredFiles/2dRequiredFilesMod.json")?.readText()
             ?: error("2dRequiredFilesMod.json not found on classpath"))
