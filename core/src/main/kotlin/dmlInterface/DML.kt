@@ -124,18 +124,6 @@ class DML(
 
         val paths = Json.parseToJsonElement(text)
             .toPaths(folder)
-            // If file contains a star, search in the parent directory for a file that matches before and after the
-            // star. If it can't find it, returns the star file instead
-            .map { starFile ->
-                if (starFile.name.contains("*")) {
-                    starFile.parentFile.listFiles()?.firstOrNull { file ->
-                        file.name.startsWith(starFile.name.split("*").first())
-                                && file.name.endsWith(starFile.name.split("*").last())
-                    } ?: starFile
-                } else {
-                    starFile
-                }
-            }
             .filter { it.exists() }
             .toMutableList()
 
@@ -145,8 +133,16 @@ class DML(
         paths.addAll(folder.toFile().listFiles()?.filter { !it.isDirectory } ?: listOf())
         paths.addAll(folder.resolve("rom").toFile().listFiles()?.filter { !it.isDirectory } ?: listOf())
 
-        return paths
+        return paths.distinct()
     }
+
+    fun findModRoot(extracted: Path): Path =
+        extracted.toFile()
+            .walk()
+            .maxDepth(3)
+            .firstOrNull { it.isFile && it.name == "config.toml" }
+            ?.parentFile?.toPath()
+            ?: error("No config.toml found in $extracted")
 }
 
 data class SongInfoDisp(

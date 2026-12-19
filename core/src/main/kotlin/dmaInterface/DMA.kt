@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.asSink
 import kotlinx.serialization.ExperimentalSerializationApi
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -28,18 +29,22 @@ class DMA(
     val baseURL = "https://divamodarchive.com/api/v1"
 
     @ExperimentalSerializationApi
-    suspend fun search(query: String): PvSearch =
-        httpClient.get("$baseURL/ids/pvs?query=$query&offset=0&limit=100").body<PvSearch>()
+    suspend fun searchSong(query: String, offset: Int = 0, limit: Int = 100): PvSearch =
+        httpClient.get("$baseURL/ids/pvs?query=$query&offset=$offset&limit=$limit").body<PvSearch>()
+
+    @OptIn(ExperimentalSerializationApi::class)
+    suspend fun searchMod(query: String, limit: Int = 40): List<Post> =
+        httpClient.get("$baseURL/posts?query=$query&limit=$limit").body<List<Post>>()
 
     // If you're wondering where these default values came from, I ripped them straight from the website lmao
 
-    suspend fun download(postId: String, fileName: String, fileNum: Int = 0): Path {
+    suspend fun download(postId: String, fileName: String, fileNum: Int = 0): File {
         downloadDir.createDirectories()
         val saveSpot = downloadDir.resolve(fileName)
         // If file is already downloaded, no need to download it again
         if (saveSpot.exists()) {
             println("File $fileName already exists! Skipping download")
-            return saveSpot
+            return saveSpot.toFile()
         }
 
         val save = saveSpot.createFile().toFile()
@@ -76,6 +81,6 @@ class DMA(
         }
 
         println("File saved to ${save.path}")
-        return save.toPath()
+        return save
     }
 }

@@ -27,16 +27,9 @@ fun main(): Unit = runBlocking {
         val toml = Toml(
             inputConfig = TomlInputConfig(ignoreUnknownNames = true)
         )
-        val dmaInterface = DMA(client, ProjectPaths.downloads)
-        val dmlInterface = DML(toml, ProjectPaths.modDir)
+        val modManager = ModManager(client, toml, ProjectPaths)
 
-        dmaInterface.download(200, "mm_restorecutsongs_v245.7z", 0)
-
-        val modFile = ProjectPaths.downloads.resolve("mm_restorecutsongs_v245.7z").toFile()
-            .unzip(ProjectPaths.downloads.resolve("mm_restorecutsongs_v245").toFile())
-
-        dmlInterface.installMod(modFile)
-
+        modManager.installSong("875", "402", "lavverso Song Pack.zip")
 //        for (file in dmlInterface.getSongFiles("875", File("lavverso Song Pack")))
 //            println(file)
 
