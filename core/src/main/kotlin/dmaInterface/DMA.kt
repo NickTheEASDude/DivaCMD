@@ -1,6 +1,5 @@
 package com.robert.dmaInterface
 
-import com.robert.ProjectPaths
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -24,7 +23,7 @@ import kotlin.io.path.exists
 
 class DMA(
     val httpClient: HttpClient,
-    val downloadDir: Path = ProjectPaths.downloads
+    val downloadDir: Path
 ) {
     val baseURL = "https://divamodarchive.com/api/v1"
 
