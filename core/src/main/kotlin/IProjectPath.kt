@@ -1,5 +1,6 @@
 package com.robert
 
+import java.io.File
 import java.nio.file.Path
 
 
@@ -13,4 +14,6 @@ interface IProjectPath {
     val gameDir : Path
 
     val modDir: Path
+
+    val dataFile: File
 }

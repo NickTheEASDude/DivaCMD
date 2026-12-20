@@ -1,5 +1,6 @@
 package com.robert
 
+import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
@@ -22,4 +23,6 @@ object ProjectPaths : IProjectPath {
     override val gameDir : Path = Path.of("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus")
 
     override val modDir: Path = gameDir.resolve("mods")
+
+    override val dataFile: File = home.resolve("data.json").toFile()
 }
