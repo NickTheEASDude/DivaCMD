@@ -9,6 +9,7 @@ import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import kotlinx.serialization.ExperimentalSerializationApi
 import java.nio.file.Path
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.moveTo
 import kotlin.io.path.name
 
@@ -94,9 +95,12 @@ class ModManager(
         return installedDir
     }
 
-    fun uninstallMod(modPath: Path): Unit = TODO()
+    fun uninstallMod(modPath: Path) =
+        modPath.toFile().deleteRecursively()
 
-    fun uninstallSong(songId: String, modPath: Path): Unit = TODO()
+    fun uninstallSong(songId: String, modPath: Path): Boolean =
+        dmlInterface.getSongFiles(songId, modPath)
+            .all { it.delete() }
 
     fun enableMod(modFolder: Path): Unit = TODO()
 
