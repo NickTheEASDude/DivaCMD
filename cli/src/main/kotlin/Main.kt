@@ -29,7 +29,7 @@ fun main(): Unit = runBlocking {
         )
         val modManager = ModManager(client, toml, ProjectPaths)
 
-        modManager.installSong("875", "402", "lavverso Song Pack.zip")
+        modManager.installSong("876", "402", "lavverso Song Pack.zip")
 //        for (file in dmlInterface.getSongFiles("875", File("lavverso Song Pack")))
 //            println(file)
 

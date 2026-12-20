@@ -9,7 +9,6 @@ import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import kotlinx.serialization.ExperimentalSerializationApi
 import java.nio.file.Path
-import kotlin.io.path.deleteRecursively
 import kotlin.io.path.moveTo
 import kotlin.io.path.name
 
@@ -49,26 +48,50 @@ class ModManager(
         val songFiles = dmlInterface.getSongFiles(songId, modPath)
         val allFiles = listOf(modFiles, songFiles).flatten()
 
-        val pvDbFile = allFiles.find { it.name.contains("pv_db") }
-
-        pvDbFile?.writeText(FileParser.parseFile(pvDbFile).trim(songId).toString())
-
         paths.staging.toFile().mkdirs()
 
-        val installFiles = allFiles.zip(allFiles.map { paths.staging
-            .toFile()
-            .resolve(modName)
-            .resolve(it.relativeTo(modPath.toFile()))
-        })
+        val installFiles = allFiles.zip(allFiles.map {
+            paths.staging
+                .toFile()
+                .resolve(modName)
+                .resolve(it.relativeTo(modPath.toFile()))
+        }).toMutableList()
+
+        val modPvDb = installFiles.firstOrNull { (first, _) -> first.name.contains("pv_db") }
+            ?: error("Somehow, this thing screwed up so bad it didn't even get the mod_pv_db.txt.")
+
+        // We handle the mod_pv_db.txt file different to not overwrite it, so I'll remove it here to not do that
+        installFiles.remove(modPvDb)
 
         installFiles.forEach { (from, to) ->
             to.parentFile.mkdirs()
             from.toPath().moveTo(to.toPath(), true)
         }
 
+        val installedDir = paths.modDir.resolve(modName)
+        val installedPvDb = installedDir.resolve("rom").resolve("mod_pv_db.txt").toFile()
+
+        val trimmed = FileParser.parseFile(modPvDb.first).trim(songId)
+
+        val merged = if (installedPvDb.exists()) {
+            FileParser.parseFile(installedPvDb).also {
+                it.children["pv_$songId"] = trimmed.children["pv_$songId"]
+                    ?: error("pv_$songId missing from the mod's mod_pv_db.txt")
+            }
+        } else {
+            trimmed
+        }
+
+        modPvDb.second.parentFile.mkdirs()
+        modPvDb.second.writeText(merged.toString())
+
+        val staged = paths.staging.resolve(modName).toFile()
+        staged.copyRecursively(installedDir.toFile(), overwrite = true)
+        staged.deleteRecursively()
+
         extracted.toFile().deleteRecursively()
 
-        return dmlInterface.installMod(paths.staging.resolve(modName))
+        return installedDir
     }
 
     fun uninstallMod(modPath: Path): Unit = TODO()
