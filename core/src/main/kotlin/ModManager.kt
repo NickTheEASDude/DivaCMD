@@ -4,12 +4,14 @@ import com.akuleshov7.ktoml.Toml
 import com.robert.dmaInterface.DMA
 import com.robert.dmaInterface.Post
 import com.robert.dmlInterface.DML
+import com.robert.dmlInterface.Mod
+import com.robert.dmlInterface.dataFile
 import com.robert.fileParser.FileParser
 import com.robert.fileParser.unzip
 import io.ktor.client.HttpClient
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import java.nio.file.Path
-import kotlin.io.path.deleteRecursively
 import kotlin.io.path.moveTo
 import kotlin.io.path.name
 
@@ -32,13 +34,26 @@ class ModManager(
     suspend fun searchMod(modName: String, limit: Int = 40): List<Post> =
         dmaInterface.searchMod(modName, limit)
 
+    context(json: Json)
     suspend fun installMod(modId: String, modName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, modName, fileNum)
         val modPath = modZip.unzip(paths.downloads.resolve(modName))
         val installPath = dmlInterface.installMod(modPath)
+        paths.dataFile.dataFile().addMod(
+            Mod(
+                modId,
+                modName,
+                installPath,
+                FileParser.parseFile(
+                    installPath.resolve("rom").resolve("mod_pv_db.txt").toFile()
+                ).children.mapValues { (_, value) -> value.toString() }.toMutableMap()
+            )
+        )
+
         return installPath
     }
 
+    context(json: Json)
     suspend fun installSong(songId: String, modId: String, fileName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, fileName, fileNum)
         val extracted = modZip.unzip(paths.downloads.resolve(fileName.split(".").first()))
@@ -74,6 +89,23 @@ class ModManager(
 
         val trimmed = FileParser.parseFile(modPvDb.first).trim(songId)
 
+        val dataFile = paths.dataFile.dataFile()
+        // if mod is not in the data file, add it
+        if (dataFile.mods.find { it.id == modId } == null)
+            dataFile.addMod(
+                Mod(
+                    modId,
+                    modName,
+                    installedDir,
+                    mutableMapOf("pv_$songId" to trimmed.toString())
+                )
+            ).writeToFile(paths.dataFile)
+        // otherwise we only need to add the song to the proper mod
+        else {
+            requireNotNull(dataFile.mods.find { it.id == modId }).installedSongs["pv_$songId"] = trimmed.toString()
+            dataFile.writeToFile(paths.dataFile)
+        }
+
         val merged = if (installedPvDb.exists()) {
             FileParser.parseFile(installedPvDb).also {
                 it.children["pv_$songId"] = trimmed.children["pv_$songId"]
@@ -95,14 +127,25 @@ class ModManager(
         return installedDir
     }
 
-    fun uninstallMod(modPath: Path) =
-        dmlInterface.uninstallMod(modPath)
+    context(json: Json)
+    fun uninstallMod(modPath: Path): Boolean {
+        paths.dataFile.dataFile()
+            .removeMod { it.path == modPath }
+            .writeToFile(paths.dataFile)
+        return dmlInterface.uninstallMod(modPath)
+    }
 
-    fun uninstallSong(songId: String, modPath: Path): Boolean =
-        dmlInterface.uninstallSong(songId, modPath)
+    context(json: Json)
+    fun uninstallSong(songId: String, modPath: Path): Boolean {
+        paths.dataFile.dataFile().mods
+            .find { it.path == modPath }
+            ?.installedSongs?.remove("pv_$songId")
+        return dmlInterface.uninstallSong(songId, modPath)
+    }
 
-    fun enableMod(modFolder: Path) =
+    fun enableMod(modFolder: Path) {
         dmlInterface.setModEnabled(modFolder, true)
+    }
 
     fun enableSong(songID: String, modFolder: Path): Unit = TODO()
 
