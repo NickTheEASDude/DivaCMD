@@ -15,7 +15,6 @@ import kotlin.io.path.exists
 import kotlin.io.path.name
 
 class DML(
-    val tomlReader: Toml,
     val modDir: Path,
 ) {
     fun installMod(modPath: Path): Path {
@@ -45,9 +44,10 @@ class DML(
         getSongFiles(songId, modPath)
             .all { it.delete() }
 
+    context(toml: Toml)
     fun setModEnabled(modFolder: Path, enabled: Boolean): Path {
         val configToml = modFolder.resolve("config.toml").toFile()
-        val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
+        val modConfig = toml.decodeFromString<ModConfig>(configToml.readText())
 
         if (modConfig.enabled != enabled)
             configToml.readText().replace("enabled = ${!enabled}", "enabled = $enabled")
@@ -55,6 +55,7 @@ class DML(
         return modFolder
     }
 
+    context(toml: Toml)
     fun getAllInstalledSongs(): List<SongInfoDisp> {
         val songs = mutableListOf<SongInfoDisp>()
         val modFolders = requireNotNull(modDir.toFile().listFiles())
@@ -64,7 +65,7 @@ class DML(
             // If config.toml does not exist, this directory definitely is not a song mod, skip it
             if (!configToml.exists()) continue
 
-            val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
+            val modConfig = toml.decodeFromString<ModConfig>(configToml.readText())
             // I'm only gonna consider songs with one include at the root and hope that works for everything
             if (modConfig.include.size != 1 && modConfig.include[0] != ".") continue
 
@@ -99,11 +100,12 @@ class DML(
     I'm only gonna call this in the final install song method to use less disc operations,
     so know that before you use the other methods.
     */
+    context(toml: Toml)
     fun ensurePaths(songId: String, folder: Path) {
         val configToml = folder.resolve("config.toml").toFile()
         require(configToml.exists())
 
-        val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
+        val modConfig = toml.decodeFromString<ModConfig>(configToml.readText())
         require(modConfig.include.size == 1 && modConfig.include[0] == ".")
 
         val romFolder = folder.resolve("rom")

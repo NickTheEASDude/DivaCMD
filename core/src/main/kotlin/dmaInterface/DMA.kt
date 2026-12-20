@@ -23,21 +23,23 @@ import kotlin.io.path.createFile
 import kotlin.io.path.exists
 
 class DMA(
-    val httpClient: HttpClient,
     val downloadDir: Path
 ) {
     val baseURL = "https://divamodarchive.com/api/v1"
 
     @ExperimentalSerializationApi
+    context(httpClient: HttpClient)
     suspend fun searchSong(query: String, offset: Int = 0, limit: Int = 100): PvSearch =
         httpClient.get("$baseURL/ids/pvs?query=$query&offset=$offset&limit=$limit").body<PvSearch>()
 
     @OptIn(ExperimentalSerializationApi::class)
+    context(httpClient: HttpClient)
     suspend fun searchMod(query: String, limit: Int = 40): List<Post> =
         httpClient.get("$baseURL/posts?query=$query&limit=$limit").body<List<Post>>()
 
     // If you're wondering where these default values came from, I ripped them straight from the website lmao
 
+    context(httpClient: HttpClient)
     suspend fun download(postId: String, fileName: String, fileNum: Int = 0): File {
         downloadDir.createDirectories()
         val saveSpot = downloadDir.resolve(fileName)

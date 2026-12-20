@@ -21,20 +21,22 @@ class ModManager(
     val paths: IProjectPath
 ) {
     constructor(httpClient: HttpClient, tomlReader: Toml, projectPaths: IProjectPath) : this(
-        DMA(httpClient, projectPaths.downloads),
-        DML(tomlReader, projectPaths.modDir),
+        DMA(projectPaths.downloads),
+        DML(projectPaths.modDir),
         projectPaths
     )
 
     @OptIn(ExperimentalSerializationApi::class)
+    context(httpClient: HttpClient)
     suspend fun searchSong(songName: String, offset: Int = 0, limit: Int = 100) =
         dmaInterface.searchSong(songName, offset, limit)
 
     @OptIn(ExperimentalSerializationApi::class)
+    context(httpClient: HttpClient)
     suspend fun searchMod(modName: String, limit: Int = 40): List<Post> =
         dmaInterface.searchMod(modName, limit)
 
-    context(json: Json)
+    context(json: Json, httpClient: HttpClient)
     suspend fun installMod(modId: String, modName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, modName, fileNum)
         val modPath = modZip.unzip(paths.downloads.resolve(modName))
@@ -53,7 +55,7 @@ class ModManager(
         return installPath
     }
 
-    context(json: Json)
+    context(json: Json, httpClient: HttpClient)
     suspend fun installSong(songId: String, modId: String, fileName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, fileName, fileNum)
         val extracted = modZip.unzip(paths.downloads.resolve(fileName.split(".").first()))
@@ -143,12 +145,14 @@ class ModManager(
         return dmlInterface.uninstallSong(songId, modPath)
     }
 
+    context(toml: Toml)
     fun enableMod(modFolder: Path) {
         dmlInterface.setModEnabled(modFolder, true)
     }
 
     fun enableSong(songID: String, modFolder: Path): Unit = TODO()
 
+    context(toml: Toml)
     fun disableMod(modFolder: Path) =
         dmlInterface.setModEnabled(modFolder, false)
 
