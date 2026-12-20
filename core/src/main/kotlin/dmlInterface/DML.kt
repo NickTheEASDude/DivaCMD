@@ -38,6 +38,23 @@ class DML(
         return toPath
     }
 
+    fun uninstallMod(modPath: Path) =
+        modPath.toFile().deleteRecursively()
+
+    fun uninstallSong(songId: String, modPath: Path): Boolean =
+        getSongFiles(songId, modPath)
+            .all { it.delete() }
+
+    fun setModEnabled(modFolder: Path, enabled: Boolean): Path {
+        val configToml = modFolder.resolve("config.toml").toFile()
+        val modConfig = tomlReader.decodeFromString<ModConfig>(configToml.readText())
+
+        if (modConfig.enabled != enabled)
+            configToml.readText().replace("enabled = ${!enabled}", "enabled = $enabled")
+
+        return modFolder
+    }
+
     fun getAllInstalledSongs(): List<SongInfoDisp> {
         val songs = mutableListOf<SongInfoDisp>()
         val modFolders = requireNotNull(modDir.toFile().listFiles())

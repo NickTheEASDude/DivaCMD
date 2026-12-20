@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ModConfig(
-    val enabled: Boolean,
+    var enabled: Boolean,
     val name: String,
     val author: String,
     val version: String,

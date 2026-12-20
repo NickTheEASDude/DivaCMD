@@ -96,17 +96,18 @@ class ModManager(
     }
 
     fun uninstallMod(modPath: Path) =
-        modPath.toFile().deleteRecursively()
+        dmlInterface.uninstallMod(modPath)
 
     fun uninstallSong(songId: String, modPath: Path): Boolean =
-        dmlInterface.getSongFiles(songId, modPath)
-            .all { it.delete() }
+        dmlInterface.uninstallSong(songId, modPath)
 
-    fun enableMod(modFolder: Path): Unit = TODO()
+    fun enableMod(modFolder: Path) =
+        dmlInterface.setModEnabled(modFolder, true)
 
     fun enableSong(songID: String, modFolder: Path): Unit = TODO()
 
-    fun disableMod(modFolder: Path): Unit = TODO()
+    fun disableMod(modFolder: Path) =
+        dmlInterface.setModEnabled(modFolder, false)
 
     fun disableSong(songID: String, modFolder: Path): Unit = TODO()
 
