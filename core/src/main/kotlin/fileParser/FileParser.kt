@@ -10,7 +10,6 @@ object FileParser {
 
     fun parsePath(path: String): Node.Branch = parseFile(File(path))
 
-
     // This is now less efficient on large files, but it works with strings now, I'll take it
     fun parseString(file: String): Node.Branch {
         val root = Node.Branch()

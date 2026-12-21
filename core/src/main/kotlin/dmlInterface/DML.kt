@@ -14,6 +14,7 @@ import kotlin.io.path.absolute
 import kotlin.io.path.exists
 import kotlin.io.path.name
 
+// In case you're wondering, the DML stands for Diva Mod Loader
 class DML(
     val modDir: Path,
 ) {
@@ -79,8 +80,8 @@ class DML(
                 if (!key.startsWith("pv")) continue
 
                 node as Node.Branch
-                val songName = (node.children["song_name"] as Node.Leaf).value
-                val songNameEn = (node.children["song_name_en"] as Node.Leaf).value
+                val songName = (node["song_name"] as Node.Leaf).value
+                val songNameEn = (node["song_name_en"] as Node.Leaf).value
 
                 songs.add(
                     SongInfoDisp(

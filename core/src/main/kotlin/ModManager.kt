@@ -76,7 +76,7 @@ class ModManager(
         }).toMutableList()
 
         val modPvDb = installFiles.firstOrNull { (first, _) -> first.name.contains("pv_db") }
-            ?: error("Somehow, this thing screwed up so bad it didn't even get the mod_pv_db.txt.")
+            ?: error("Somehow, installSong screwed up so bad it didn't even get the mod_pv_db.txt.")
 
         // We handle the mod_pv_db.txt file different to not overwrite it, so I'll remove it here to not do that
         installFiles.remove(modPvDb)
@@ -110,7 +110,7 @@ class ModManager(
 
         val merged = if (installedPvDb.exists()) {
             FileParser.parseFile(installedPvDb).also {
-                it.children["pv_$songId"] = trimmed.children["pv_$songId"]
+                it["pv_$songId"] = trimmed["pv_$songId"]
                     ?: error("pv_$songId missing from the mod's mod_pv_db.txt")
             }
         } else {

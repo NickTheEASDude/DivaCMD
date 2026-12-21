@@ -22,6 +22,7 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.exists
 
+// In case you're wondering, the DMA stands for Diva Mod Archive
 class DMA(
     val downloadDir: Path
 ) {

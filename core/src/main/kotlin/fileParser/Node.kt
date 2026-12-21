@@ -27,11 +27,11 @@ sealed interface Node {
                 current = current.children.getOrPut(key) { Branch() } as? Branch ?:
                         error("($key) already holds a value!")
             }
-            current.children[path.last()] = Leaf(value)
+            current[path.last()] = Leaf(value)
         }
 
         fun trim(songId: String) =
-            Branch(mutableMapOf("pv_$songId" to children["pv_$songId"] as Branch))
+            Branch(mutableMapOf("pv_$songId" to this["pv_$songId"] as Branch))
 
         fun trim(songIds: List<String>): Branch {
             val root = Branch()
@@ -39,6 +39,13 @@ sealed interface Node {
                 songIds.map { "pv_$it" to trim(it) }
             )
             return root
+        }
+
+        operator fun get(index: String): Node? =
+            children[index]
+
+        operator fun set(index: String, value: Node) {
+            children[index] = value
         }
     }
 }
