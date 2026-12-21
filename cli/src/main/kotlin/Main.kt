@@ -2,39 +2,47 @@ package com.robert
 
 import com.akuleshov7.ktoml.Toml
 import com.akuleshov7.ktoml.TomlInputConfig
+import com.github.ajalt.clikt.command.SuspendingCliktCommand
+import com.github.ajalt.clikt.command.main
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.core.obj
+import com.github.ajalt.clikt.core.subcommands
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
-@ExperimentalSerializationApi
-fun main(): Unit = runBlocking {
+class App(
+    val manager: ModManager,
+    val json: Json,
+    val toml: Toml,
+    val httpClient: HttpClient,
+    val paths: IProjectPath
+)
+
+class DivaCMD(private val app: App) : SuspendingCliktCommand(name = "divacmd") {
+    override fun help(context: Context): String = "Manage Project Diva Mega Mix+ Mods and Songs"
+    override suspend fun run() {
+        currentContext.obj = app
+    }
+}
+
+suspend fun main(args: Array<String>) {
+    val json = Json { useAlternativeNames = true }
+
     HttpClient(CIO) {
         install(ContentNegotiation) {
-            json(Json {
-                useAlternativeNames = true
-            })
+            json(json)
         }
     }.use { client ->
-        val toml = Toml(
-            inputConfig = TomlInputConfig(ignoreUnknownNames = true)
-        )
-        val modManager = ModManager(client, toml, ProjectPaths)
+        val toml = Toml(inputConfig = TomlInputConfig(ignoreUnknownNames = true))
+        val manager = ModManager(client, toml, ProjectPaths)
+        val app = App(manager, json, toml, client, ProjectPaths)
 
-        modManager.installSong("876", "402", "lavverso Song Pack.zip")
-//        for (file in dmlInterface.getSongFiles("875", File("lavverso Song Pack")))
-//            println(file)
-
-//        for (file in dmlInterface.getModFiles(File("lavverso Song Pack")))
-//            println(file)
-
-//        println(FileParser.parseFile(File("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hatsune Miku Project DIVA Mega Mix Plus\\mods\\lavverso Song Pack\\rom\\mod_pv_db.txt"))
-//            .trim(listOf("875", "876", "887")))
-
-//        for (line in dmlInterface.getAllInstalledSongs().sortedBy { it.id.toIntOrNull() ?: Int.MAX_VALUE })
-//            println(line)
+        DivaCMD(app).subcommands(
+            SongGroup().subcommands(songGroup),
+            ModGroup().subcommands(),
+        ).main(args)
     }
 }

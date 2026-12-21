@@ -36,6 +36,11 @@ class ModManager(
     suspend fun searchMod(modName: String, limit: Int = 40): List<Post> =
         dmaInterface.searchMod(modName, limit)
 
+    @OptIn(ExperimentalSerializationApi::class)
+    context(httpClient: HttpClient)
+    suspend fun getMod(modId: String) =
+        dmaInterface.getMod(modId)
+
     context(json: Json, httpClient: HttpClient)
     suspend fun installMod(modId: String, modName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, modName, fileNum)
@@ -176,8 +181,8 @@ class ModManager(
     fun disableMod(modFolder: Path) =
         dmlInterface.setModEnabled(modFolder, false)
 
-    context(_: Json)
-    fun disableSong(songID: String, modFolder: Path): Unit {
+    context(json: Json)
+    fun disableSong(songID: String, modFolder: Path) {
         val modPvDbFile = modFolder.resolve("rom").resolve("mod_pv_db.txt").toFile()
         val parsedPvDb = FileParser.parseFile(modPvDbFile)
         if (!parsedPvDb.children.containsKey("pv_$songID")) {

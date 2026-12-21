@@ -38,6 +38,11 @@ class DMA(
     suspend fun searchMod(query: String, limit: Int = 40): List<Post> =
         httpClient.get("$baseURL/posts?query=$query&limit=$limit").body<List<Post>>()
 
+    @OptIn(ExperimentalSerializationApi::class)
+    context(httpClient: HttpClient)
+    suspend fun getMod(modId: String) =
+        httpClient.get("$baseURL/posts/$modId").body<Post>()
+
     // If you're wondering where these default values came from, I ripped them straight from the website lmao
 
     context(httpClient: HttpClient)

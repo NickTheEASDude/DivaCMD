@@ -1,0 +1,87 @@
+package com.robert
+
+import com.github.ajalt.clikt.command.SuspendingCliktCommand
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.core.requireObject
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.options.default
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.int
+import com.robert.dmlInterface.dataFile
+import io.ktor.client.HttpClient
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
+import kotlin.io.path.Path
+
+class SongGroup : SuspendingAppCommand(name = "song", help = "Manage individual songs")
+
+val songGroup = SongGroup().subcommands(
+    object : SuspendingAppCommand(name = "search", help = "Search a song from Diva Mod Archive") {
+        private val songName by argument()
+        private val offset by option("-o", "--offset").int().default(0)
+        private val limit by option("-l", "--limit").int().default(100)
+
+        @OptIn(ExperimentalSerializationApi::class)
+        override suspend fun run() {
+            context(app.httpClient) {
+                val results = app.manager.searchSong(songName, offset, limit)
+                echo(results)
+            }
+        }
+    },
+    object : SuspendingAppCommand(name = "install", help = "Install a song from a song pack") {
+        val songId by argument()
+        val modId by argument()
+        val fileNum by option("-f", "--file-number").int().default(0)
+
+        @OptIn(ExperimentalSerializationApi::class)
+        override suspend fun run() {
+            context(app.httpClient, app.json) {
+                val mod = app.manager.getMod(modId)
+                val result = app.manager.installSong(songId, modId, mod.name, fileNum)
+                echo("Mod installed to $result")
+            }
+        }
+    },
+    object : SuspendingAppCommand(name = "uninstall", help = "Uninstall a song from a song pack") {
+        val songId by argument()
+
+        override suspend fun run() {
+            context(app.json) {
+                val modPath =
+                    app.paths.dataFile.dataFile().mods
+                        .firstOrNull { it.installedSongs.containsKey("pv_$songId") }?.path
+                        ?: error("Mod not present in data file! Please report this bug if you encountered it")
+                val result = app.manager.uninstallSong(songId, modPath)
+                echo("Song uninstalled ${if (result) "successfully" else "unsuccessfully"}!")
+            }
+        }
+    },
+    object : SuspendingAppCommand(name = "enable", help = "Enable a song from a song pack") {
+        val songId by argument()
+        override suspend fun run() {
+            context(app.json) {
+                val modPath =
+                    app.paths.dataFile.dataFile().mods
+                        .firstOrNull { it.installedSongs.containsKey("pv_$songId") }?.path
+                        ?: error("Mod not present in data file! Please report this bug if you encountered it")
+                app.manager.enableSong(songId, modPath)
+                echo("Song enabled!")
+            }
+        }
+    },
+    object : SuspendingAppCommand(name = "disable", help = "Disable a song from a song pack") {
+        val songId by argument()
+        override suspend fun run() {
+            context(app.json) {
+                val modPath =
+                    app.paths.dataFile.dataFile().mods
+                        .firstOrNull { it.installedSongs.containsKey("pv_$songId") }?.path
+                        ?: error("Mod not present in data file! Please report this bug if you encountered it")
+                app.manager.disableSong(songId, modPath)
+                echo("Song disabled!")
+            }
+        }
+    }
+)
