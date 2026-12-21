@@ -35,6 +35,12 @@ data class DataFile(
         return this
     }
 
+    fun getAllSongs(): MutableMap<String, String> {
+        val result = mutableMapOf<String, String>()
+        mods.forEach { mod -> mod.installedSongs.forEach { (key, value) -> result[key] = value } }
+        return result
+    }
+
     companion object {
         context(json: Json)
         fun getDataFile(dataFile: File): DataFile {
