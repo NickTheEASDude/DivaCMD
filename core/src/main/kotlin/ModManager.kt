@@ -145,18 +145,62 @@ class ModManager(
         return dmlInterface.uninstallSong(songId, modPath)
     }
 
+    // We really don't need to track enabling/ disabling mods from the data file, so this will do just fine.
     context(toml: Toml)
-    fun enableMod(modFolder: Path) {
+    fun enableMod(modFolder: Path) =
         dmlInterface.setModEnabled(modFolder, true)
-    }
 
-    fun enableSong(songID: String, modFolder: Path): Unit = TODO()
+    context(json: Json)
+    fun enableSong(songID: String, modFolder: Path) {
+        val modPvDbFile = modFolder.resolve("rom").resolve("mod_pv_db.txt").toFile()
+        val parsedPvDb = FileParser.parseFile(modPvDbFile)
+        if (parsedPvDb.children.containsKey("pv_$songID")) {
+            println("song id $songID already enabled!")
+            return
+        }
+
+        val dataFile = paths.dataFile.dataFile()
+        val song = dataFile.getAllSongs()
+            .firstNotNullOfOrNull { (key, value) -> if (key == "pv_$songID") value else null }
+            ?: error("Song id $songID not found in the datafile. You probably tried to enable a song you don't have " +
+                    "downloaded.")
+
+        val parsedSong = FileParser.parseString(song)
+        parsedPvDb["pv_$songID"] = parsedSong["pv_$songID"]
+            ?: error("Somehow, the string containing the song's pv_db entry did not contain the song's pv_db entry")
+
+        modPvDbFile.writeText(parsedPvDb.toString())
+    }
 
     context(toml: Toml)
     fun disableMod(modFolder: Path) =
         dmlInterface.setModEnabled(modFolder, false)
 
-    fun disableSong(songID: String, modFolder: Path): Unit = TODO()
+    context(_: Json)
+    fun disableSong(songID: String, modFolder: Path): Unit {
+        val modPvDbFile = modFolder.resolve("rom").resolve("mod_pv_db.txt").toFile()
+        val parsedPvDb = FileParser.parseFile(modPvDbFile)
+        if (!parsedPvDb.children.containsKey("pv_$songID")) {
+            println("song id $songID already disabled!")
+            return
+        }
+
+        val dataFile = paths.dataFile.dataFile()
+        val song = dataFile.getAllSongs()
+            .firstNotNullOfOrNull { (key, value) -> if (key == "pv_$songID") value else null }
+
+        if (song == null) {
+            println("song id $songID not found in datafile. Saving it there first to be safe")
+            dataFile.mods
+                .firstNotNullOfOrNull { if (it.installedSongs.values.contains(parsedPvDb.children["pv_$songID"].toString())) it else null }
+                ?.installedSongs["pv_$songID"] = parsedPvDb["pv_$songID"].toString()
+            dataFile.writeToFile(paths.dataFile)
+        }
+
+        parsedPvDb.children.remove("pv_$songID")
+
+        modPvDbFile.writeText(parsedPvDb.toString())
+    }
 
     fun getInstalledSongs(): String = TODO()
 }
