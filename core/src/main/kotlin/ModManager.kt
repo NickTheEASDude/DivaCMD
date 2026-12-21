@@ -202,5 +202,7 @@ class ModManager(
         modPvDbFile.writeText(parsedPvDb.toString())
     }
 
-    fun getInstalledSongs(): String = TODO()
+    context(toml: Toml)
+    fun getInstalledSongs() =
+        dmlInterface.getAllInstalledSongs()
 }
