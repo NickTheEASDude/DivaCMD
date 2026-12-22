@@ -24,6 +24,7 @@ jobs:
           cache: gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        run: chmod 755 ./gradlew
       - name: Build project with Gradle
         run: ./gradlew build
       - name: Create release tarball/zip
